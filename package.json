@@ -65,6 +65,7 @@
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "test": "node --test \"test/*.test.ts\" && vscode-tmgrammar-test \"test/syntax/*.isn\"",
     "package": "vsce package --no-dependencies",
+    "screenshot": "node scripts/screenshot.ts",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {

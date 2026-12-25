@@ -1,0 +1,12 @@
+ball(xₜ) {
+    [xₜ ⇒ xₜ + 2ₜ] : {
+        velocity: falling,
+    },
+    [xₜ + 2ₜ ⇒] : {
+        velocity: speed,
+        mass: empty,
+    },
+    [xₜ + 2ₜ] : {
+        velocity: stopped,
+    },
+}
