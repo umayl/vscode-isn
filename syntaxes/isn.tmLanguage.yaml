@@ -1,0 +1,288 @@
+# ISN (Interval-Scoped Notation): TextMate grammar.
+#
+# This file is the source. `npm run build` expands the {{variables}} below and writes
+# isn.tmLanguage.json; a test fails if the committed JSON is stale.
+#
+# Tokens follow the lexer of umayl/isn (src/lex.rs), in which each Unicode spelling is an alias
+# of an ASCII one: `ₜ` is `_t`, `⇒` is `=>`, `∞` is `inf`, `−` is `-` and `·` is `*`.
+# Layout follows its parser (src/parse.rs).
+#
+# Every regex is held to word boundaries by look-around, so it never matches inside another
+# token, and every repetition that could fail after it is possessive or atomic, so no regex
+# backtracks more than linearly.
+
+name: ISN
+scopeName: source.isn
+
+variables:
+  # LETTER in isn.ebnf: ASCII letters, Latin-1 and Latin Extended letters, Greek, Cyrillic.
+  letter: 'A-Za-z\x{C0}-\x{D6}\x{D8}-\x{F6}\x{F8}-\x{24F}\x{391}-\x{3A9}\x{3B1}-\x{3C9}\x{410}-\x{44F}'
+  alnum: '{{letter}}0-9'
+  ident_char: '[{{alnum}}_]'
+  # Not in the middle of a word. A digit may come first: `2v` lexes as `2` then `v`.
+  start: '(?<![{{letter}}_])'
+  # A run of `_t`, atomic so that a failed lookahead after it cannot give back a `_t`.
+  tag_run: '(?>(?:_t)+)'
+  # One tag: `ₜ`, or a run of `_t` that ends the word (`_tx` is a name, not a tag).
+  tag: '(?:ₜ|{{tag_run}}(?!{{ident_char}}))'
+  # A run of tags is one token. Scoping each tag apart would make vscode-textmate copy the line
+  # for every run, which is quadratic on a long line.
+  tags: '{{tag}}*+'
+  # The lexer takes the longest run of name characters, then splits trailing `_t` pairs off as
+  # tags. So a name is made of letters, digits, `_` not followed by `t`, and runs of `_t` that
+  # more name characters follow: `a_tb` is one name, and `x_t_t` is `x` with two tags.
+  name_unit: '(?:[{{alnum}}]|_(?!t)|{{tag_run}}(?={{ident_char}}))'
+  # Where a word ends once its trailing tags are split off.
+  name_end: '(?=(?>(?:_t)*)(?!{{ident_char}}))'
+  # A name: not a keyword, not starting with a digit. Each unit consumes at least one character
+  # and the repetition is possessive, so a match takes linear time.
+  name: '(?!(?:inf|undefined){{name_end}})(?![0-9]){{name_unit}}++'
+  arrow: '(?:=>|⇒)'
+
+patterns:
+  - include: '#comment'
+  - include: '#binding'
+  - include: '#stream-name'
+  - include: '#parameters'
+  - include: '#block'
+  - include: '#expression'
+
+repository:
+  comment:
+    # `//` to the end of the line, anywhere, brackets included.
+    match: '(//).*'
+    name: comment.line.double-slash.isn
+    captures:
+      '1': { name: punctuation.definition.comment.isn }
+
+  binding:
+    # A top-level `name: value`, which defines a stream as `name() { [⇒] : value }` does, so its
+    # name is scoped as a stream's, with `binding` added to tell the two apart. It ends at the
+    # line break unless a bracket is still open: an open block or parenthesis holds the line
+    # until it closes.
+    begin: '{{start}}({{name}})({{tags}})[ \t]*+(:)'
+    beginCaptures:
+      '1': { name: entity.name.function.binding.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+      '3': { name: punctuation.separator.key-value.isn }
+    end: '$'
+    name: meta.binding.isn
+    contentName: meta.value.isn
+    patterns:
+      - include: '#expression'
+
+  stream-name:
+    # At the top level, a name that does not start a binding names a stream: `ball(xₜ) {`.
+    match: '{{start}}({{name}})({{tags}})'
+    captures:
+      '1': { name: entity.name.function.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+
+  parameters:
+    # A stream's inputs. An unclosed list ends before the body or an entry.
+    begin: '\('
+    beginCaptures:
+      '0': { name: punctuation.definition.parameters.begin.isn }
+    end: '(\))|(?=[\[\]{}:])'
+    endCaptures:
+      '1': { name: punctuation.definition.parameters.end.isn }
+    name: meta.parameters.isn
+    patterns:
+      - include: '#comment'
+      - include: '#anchor'
+      - include: '#input'
+      - include: '#terms'
+
+  anchor:
+    # An input written with a tag is an anchor: `xₜ`, `x_t`, or `x _t`, since a space may come
+    # before a tag.
+    match: '{{start}}({{name}})[ \t]*+({{tag}}++)'
+    captures:
+      '1': { name: variable.parameter.anchor.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+
+  input:
+    match: '{{start}}{{name}}'
+    name: variable.parameter.input.isn
+
+  block:
+    # A stream's body or a block value. Both hold entries separated by commas.
+    begin: '\{'
+    beginCaptures:
+      '0': { name: punctuation.section.block.begin.isn }
+    end: '\}'
+    endCaptures:
+      '0': { name: punctuation.section.block.end.isn }
+    name: meta.block.isn
+    patterns:
+      - include: '#comment'
+      - include: '#catcher'
+      - include: '#scope'
+      - include: '#key'
+      - include: '#value'
+      - include: '#comma'
+      - include: '#expression'
+
+  catcher:
+    # `[undefined_t]` on one line: the one scope that catches a missing coordinate. Rarer
+    # spellings of it, such as `[(undefined)_t]`, are highlighted as ordinary scopes.
+    match: '(\[)[ \t]*+(undefined)({{tags}})[ \t]*+(\])'
+    name: meta.scope.catcher.isn
+    captures:
+      '1': { name: punctuation.section.scope.begin.isn }
+      '2': { name: constant.language.undefined.isn }
+      '3': { name: keyword.other.unit.tag.isn }
+      '4': { name: punctuation.section.scope.end.isn }
+
+  scope:
+    # `[a => b]`, `[a]`, `[a =>]`, `[=> b]` and `[=>]`. An unclosed scope ends before the `:`,
+    # `,` or `}` at which the parser resumes.
+    begin: '\['
+    beginCaptures:
+      '0': { name: punctuation.section.scope.begin.isn }
+    end: '(\])|(?=[:,}])'
+    endCaptures:
+      '1': { name: punctuation.section.scope.end.isn }
+    name: meta.scope.isn
+    patterns:
+      - include: '#comment'
+      - include: '#scope-arrow'
+      - include: '#terms'
+
+  scope-arrow:
+    # In brackets, the arrow spans the axis.
+    match: '{{arrow}}'
+    name: keyword.operator.arrow.scope.isn
+
+  key:
+    # `name:` starts a keyed entry. A tag on the key is a static error, not a lexical one, so it
+    # is highlighted as a tag.
+    match: '{{start}}({{name}})({{tags}})(?=[ \t]*+:)'
+    captures:
+      '1': { name: support.type.property-name.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+
+  value:
+    # The value after `:` in a body or a block. It ends at the `,` or `}` that closes the entry
+    # or, when a comma is missing, before the next entry: a `[` or a `name:`.
+    begin: ':'
+    beginCaptures:
+      '0': { name: punctuation.separator.key-value.isn }
+    end: '(?=[,\[\]}:]|{{start}}{{name}}{{tags}}[ \t]*+:)'
+    contentName: meta.value.isn
+    patterns:
+      - include: '#expression'
+
+  expression:
+    patterns:
+      - include: '#path-arrow'
+      - include: '#terms'
+
+  path-arrow:
+    # In a value, the arrow moves the value across the enclosing scope: `0.6 => 1.0`.
+    match: '{{arrow}}'
+    name: keyword.operator.arrow.path.isn
+
+  terms:
+    patterns:
+      - include: '#comment'
+      - include: '#block'
+      - include: '#call'
+      - include: '#parens'
+      - include: '#undefined'
+      - include: '#infinity'
+      - include: '#reserved'
+      - include: '#number'
+      - include: '#name'
+      - include: '#tag'
+      - include: '#superscript'
+      - include: '#operator'
+      - include: '#comma'
+      - include: '#invalid'
+
+  call:
+    # `f(…)`: a `(` on the same line calls what precedes it; a `(` that starts a line never
+    # does. A stream may shadow a native of the same name, which only the parser can tell.
+    begin: '{{start}}(?:(exp|sin|cos|sqrt){{name_end}}|({{name}}))({{tags}})[ \t]*+(\()'
+    beginCaptures:
+      '1': { name: support.function.builtin.isn }
+      '2': { name: entity.name.function.isn }
+      '3': { name: keyword.other.unit.tag.isn }
+      '4': { name: punctuation.definition.arguments.begin.isn }
+    end: '(\))|(?=[\[\]}:])'
+    endCaptures:
+      '1': { name: punctuation.definition.arguments.end.isn }
+    name: meta.function-call.isn
+    patterns:
+      - include: '#expression'
+
+  parens:
+    begin: '\('
+    beginCaptures:
+      '0': { name: punctuation.section.parens.begin.isn }
+    end: '(\))|(?=[\[\]},:])'
+    endCaptures:
+      '1': { name: punctuation.section.parens.end.isn }
+    name: meta.parens.isn
+    patterns:
+      - include: '#expression'
+
+  undefined:
+    match: '{{start}}(undefined){{name_end}}({{tags}})'
+    captures:
+      '1': { name: constant.language.undefined.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+
+  infinity:
+    match: '{{start}}(inf){{name_end}}({{tags}})|(∞)'
+    captures:
+      '1': { name: constant.language.infinity.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+      '3': { name: constant.language.infinity.isn }
+
+  reserved:
+    # `t` is the coordinate being read; `progress` runs from 0 to 1 across the enclosing scope.
+    match: '{{start}}(?:(t)|(progress)){{name_end}}({{tags}})'
+    captures:
+      '1': { name: variable.language.t.isn }
+      '2': { name: variable.language.progress.isn }
+      '3': { name: keyword.other.unit.tag.isn }
+
+  number:
+    # `.digits` and an exponent belong to the number only when digits follow, as in the lexer:
+    # `1.` and `1e` are the number 1 followed by something else.
+    match: '(?<![{{alnum}}_])[0-9]++(?:\.[0-9]++)?+(?:[eE][+-]?[0-9]++)?+'
+    name: constant.numeric.decimal.isn
+
+  name:
+    match: '{{start}}({{name}})({{tags}})'
+    captures:
+      '1': { name: variable.other.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+
+  tag:
+    # Tags after something other than a name: `2_t`, `∞ₜ`, `(a + b)ₜ`.
+    match: '{{start}}{{tag}}++'
+    name: keyword.other.unit.tag.isn
+
+  superscript:
+    # A power: `x²` is `x ^ 2` and `x⁻¹` is `x ^ -1`. A `⁻` after digits starts another power.
+    match: '(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻])(⁻*+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*+)'
+    captures:
+      '1': { name: keyword.operator.arithmetic.isn }
+      '2': { name: constant.numeric.decimal.superscript.isn }
+
+  operator:
+    # `−` (U+2212) and `·` spell `-` and `*`. A `//` has already matched as a comment.
+    match: '[+\-−*·/^]'
+    name: keyword.operator.arithmetic.isn
+
+  comma:
+    match: ','
+    name: punctuation.separator.comma.isn
+
+  invalid:
+    # A character the lexer rejects. `=` and `>` are legal only together, as `=>`, and `.` only
+    # inside a number, so `x = 1`, `a > b` and `.5` are errors.
+    match: '=(?!>)|(?<!=)>|[^ \t\r\n{{alnum}}_/ₜ⇒∞()\[\]{}:,+\-−*·^⁰¹²³⁴⁵⁶⁷⁸⁹⁻=>]'
+    name: invalid.illegal.character.isn

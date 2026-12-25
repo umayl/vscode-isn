@@ -1,0 +1,63 @@
+// SYNTAX TEST "source.isn" "Stream definitions, bindings, block keys, anchors and inputs"
+g: 9.8
+// <- meta.binding.isn entity.name.function.binding.isn
+// ^^^ meta.value.isn constant.numeric.decimal.isn
+lbf: 4.448222·N
+// <--- meta.binding.isn entity.name.function.binding.isn
+//           ^ keyword.operator.arithmetic.isn
+//            ^ variable.other.isn
+gain: 2*N
+// <---- meta.binding.isn entity.name.function.binding.isn
+//     ^ keyword.operator.arithmetic.isn
+
+ball(x_t, v) {
+// <---- entity.name.function.isn - meta.function-call.isn
+//  ^ punctuation.definition.parameters.begin.isn
+//   ^ meta.parameters.isn variable.parameter.anchor.isn
+//    ^^ meta.parameters.isn keyword.other.unit.tag.isn
+//        ^ meta.parameters.isn variable.parameter.input.isn - variable.parameter.anchor.isn
+//         ^ punctuation.definition.parameters.end.isn
+//           ^ meta.block.isn punctuation.section.block.begin.isn
+    [=>] : {
+//  ^ meta.scope.isn punctuation.section.scope.begin.isn
+//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//     ^ meta.scope.isn punctuation.section.scope.end.isn
+//         ^ meta.value.isn meta.block.isn punctuation.section.block.begin.isn
+        velocity: v,
+//      ^^^^^^^^ meta.block.isn support.type.property-name.isn - entity.name.function.binding.isn
+//                ^ meta.value.isn variable.other.isn
+    },
+    mass: 2,
+//  ^^^^ meta.block.isn support.type.property-name.isn - entity.name.function.binding.isn
+    velocity(x_t, v),
+//  ^^^^^^^^ meta.function-call.isn entity.name.function.isn
+//          ^ punctuation.definition.arguments.begin.isn
+//           ^ variable.other.isn - variable.parameter.anchor.isn
+//            ^^ keyword.other.unit.tag.isn
+//                 ^ punctuation.definition.arguments.end.isn
+}
+// <- meta.block.isn punctuation.section.block.end.isn
+
+ball(xₜ, v) {
+// <---- entity.name.function.isn
+//   ^ meta.parameters.isn variable.parameter.anchor.isn
+//    ^ meta.parameters.isn keyword.other.unit.tag.isn
+//       ^ meta.parameters.isn variable.parameter.input.isn - variable.parameter.anchor.isn
+    velocity(xₜ, v),
+//  ^^^^^^^^ meta.function-call.isn entity.name.function.isn
+//           ^ variable.other.isn
+//            ^ keyword.other.unit.tag.isn
+}
+
+signal() {
+// <------ entity.name.function.isn
+//    ^ punctuation.definition.parameters.begin.isn
+//     ^ punctuation.definition.parameters.end.isn
+}
+
+config: {
+// <------ meta.binding.isn entity.name.function.binding.isn
+//      ^ meta.value.isn meta.block.isn punctuation.section.block.begin.isn
+    gain: 2,
+//  ^^^^ meta.binding.isn meta.value.isn meta.block.isn support.type.property-name.isn - entity.name.function.binding.isn
+}

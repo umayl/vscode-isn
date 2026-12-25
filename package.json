@@ -40,13 +40,22 @@
         ],
         "configuration": "./language-configuration.json"
       }
+    ],
+    "grammars": [
+      {
+        "language": "isn",
+        "scopeName": "source.isn",
+        "path": "./syntaxes/isn.tmLanguage.json"
+      }
     ]
   },
   "scripts": {
+    "build": "node scripts/build-grammar.ts",
     "typecheck": "tsc",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
-    "test": "node --test \"test/*.test.ts\"",
-    "package": "vsce package --no-dependencies"
+    "test": "node --test \"test/*.test.ts\" && vscode-tmgrammar-test \"test/syntax/*.isn\"",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

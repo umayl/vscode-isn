@@ -1,0 +1,48 @@
+// SYNTAX TEST "source.isn" "Tags, keywords, reserved names, natives, numbers, operators, calls and comments"
+values(xₜ) {
+// <------ entity.name.function.isn
+//     ^ meta.parameters.isn variable.parameter.anchor.isn
+    tags: x_t_t + xₜₜ,
+//        ^       ^ variable.other.isn
+//         ^^^^    ^^ keyword.other.unit.tag.isn
+    coordinates: 2_t + 2ₜ + (x + 1)_t + (x + 1)ₜ,
+//               ^     ^ constant.numeric.decimal.isn
+//                ^^    ^ keyword.other.unit.tag.isn
+//                          ^           ^ meta.parens.isn punctuation.section.parens.begin.isn
+//                                ^           ^ meta.parens.isn punctuation.section.parens.end.isn
+//                                 ^^          ^ keyword.other.unit.tag.isn - meta.parens.isn
+    infinity: inf + inf_t + ∞ + ∞ₜ,
+//  ^^^^^^^^ support.type.property-name.isn - entity.name.function.binding.isn
+//            ^^^   ^^^     ^   ^ constant.language.infinity.isn
+//                     ^^        ^ keyword.other.unit.tag.isn
+    missing: undefined,
+//           ^^^^^^^^^ meta.value.isn constant.language.undefined.isn
+    reserved: t * progress,
+//            ^ variable.language.t.isn
+//                ^^^^^^^^ variable.language.progress.isn
+    natives: exp(t) + sin(t) + cos(t) + sqrt(t),
+//           ^^^      ^^^      ^^^      ^^^^ meta.function-call.isn support.function.builtin.isn
+    calls: values(x_t) + values(xₜ),
+//         ^^^^^^        ^^^^^^ meta.function-call.isn entity.name.function.isn - support.function.builtin.isn
+//               ^ meta.function-call.isn punctuation.definition.arguments.begin.isn
+//                   ^ meta.function-call.isn punctuation.definition.arguments.end.isn
+    numbers: 12 + 0.5 + 1e9 + 1.5e-3 + 2E+10,
+//           ^^   ^^^   ^^^   ^^^^^^   ^^^^^ constant.numeric.decimal.isn
+    ascii: a + b - c * d / e ^ f,
+//           ^   ^   ^   ^   ^ keyword.operator.arithmetic.isn
+    unicode: a + b − c · d / e,
+//             ^   ^   ^   ^ keyword.operator.arithmetic.isn
+    powers: t^2 + t² + t^-1 + t⁻¹ + t^10 + t¹⁰,
+//           ^          ^^     ^     ^ keyword.operator.arithmetic.isn
+//            ^           ^           ^^ constant.numeric.decimal.isn
+//                 ^            ^           ^^ constant.numeric.decimal.superscript.isn
+    commented: a, // a comment
+//             ^ variable.other.isn
+//                ^^ comment.line.double-slash.isn punctuation.definition.comment.isn
+//                  ^^^^^^^^^^ comment.line.double-slash.isn
+    rejected: a $ b,
+//              ^ invalid.illegal.character.isn
+}
+// a comment on its own line
+// <-- comment.line.double-slash.isn punctuation.definition.comment.isn
+//^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.isn
