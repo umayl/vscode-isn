@@ -46,6 +46,16 @@
         "language": "isn",
         "scopeName": "source.isn",
         "path": "./syntaxes/isn.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.isn.codeblock",
+        "path": "./syntaxes/isn.markdown.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.isn": "isn"
+        }
       }
     ]
   },

@@ -1,8 +1,12 @@
 import { contributedGrammars, createRegistry, loadGrammar, tokenize, type Token } from "../../scripts/textmate.ts";
 
-const registry = createRegistry(contributedGrammars);
+const registry = createRegistry([
+  ...contributedGrammars,
+  { scopeName: "text.html.markdown", path: new URL("../fixtures/markdown.tmLanguage.json", import.meta.url) },
+]);
 
 export const isn = await loadGrammar(registry, "source.isn");
+export const markdown = await loadGrammar(registry, "text.html.markdown");
 
 export type Pair = readonly [text: string, scope: string];
 

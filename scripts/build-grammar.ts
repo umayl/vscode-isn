@@ -10,6 +10,7 @@ import { parse } from "yaml";
 
 export const grammars = [
   { source: "syntaxes/isn.tmLanguage.yaml", target: "syntaxes/isn.tmLanguage.json" },
+  { source: "syntaxes/isn.markdown.tmLanguage.yaml", target: "syntaxes/isn.markdown.tmLanguage.json" },
 ] as const;
 
 export class GrammarError extends Error {

@@ -1,0 +1,35 @@
+# Highlights ```isn and ~~~isn fenced code blocks in Markdown by embedding source.isn.
+#
+# This file is the source of isn.markdown.tmLanguage.json (`npm run build`). The fence rules
+# copy the fenced_code_block_* rules of VS Code's Markdown grammar, so an ISN fence opens,
+# closes and indents exactly as the built-in languages do.
+
+scopeName: markdown.isn.codeblock
+# Left priority runs this before the built-in rule for fences in unknown languages. Inside code
+# and HTML comments, "```isn" is text, so no fence is looked for there.
+injectionSelector: 'L:text.html.markdown -markup.fenced_code -markup.raw -comment'
+
+patterns:
+  - include: '#fenced-code-block'
+
+repository:
+  fenced-code-block:
+    # Three or more backticks or tildes, then the info string `isn` and optional attributes.
+    begin: '(^|\G)(\s*)(`{3,}|~{3,})\s*(?i:(isn)((\s+|:|,|\{|\?)[^`]*)?$)'
+    beginCaptures:
+      '3': { name: punctuation.definition.markdown }
+      '4': { name: fenced_code.block.language.markdown }
+      '5': { name: fenced_code.block.language.attributes.markdown }
+    # The same fence again, at the opening indentation or up to three spaces.
+    end: '(^|\G)(\2|\s{0,3})(\3)\s*$'
+    endCaptures:
+      '3': { name: punctuation.definition.markdown }
+    name: markup.fenced_code.block.markdown
+    patterns:
+      # Each line up to a closing fence is ISN. `while` ends the block even if ISN left a
+      # bracket open.
+      - begin: '(^|\G)(\s*)(.*)'
+        while: '(^|\G)(?!\s*([`~]{3,})\s*$)'
+        contentName: meta.embedded.block.isn
+        patterns:
+          - include: source.isn
