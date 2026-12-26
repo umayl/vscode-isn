@@ -8,7 +8,7 @@ const number = "constant.numeric.decimal.isn";
 const power = "constant.numeric.decimal.superscript.isn";
 const arithmetic = "keyword.operator.arithmetic.isn";
 const scopeArrow = "keyword.operator.arrow.scope.isn";
-const pathArrow = "keyword.operator.arrow.path.isn";
+const valueArrow = "invalid.illegal.operator.arrow.value.isn";
 const undefinedScope = "constant.language.undefined.isn";
 const infinity = "constant.language.infinity.isn";
 const invalid = "invalid.illegal.character.isn";
@@ -90,7 +90,7 @@ describe("scopes and paths", () => {
     ]);
   });
 
-  it("scopes an arrow in brackets as a scope and an arrow in a value as a path", () => {
+  it("scopes arrows in brackets and marks value-position arrows as invalid", () => {
     assert.deepEqual(pairs("s { [0_t => 1_t] : 0 => 1 }").slice(2), [
       ["[", openScope],
       ["0", number],
@@ -101,7 +101,7 @@ describe("scopes and paths", () => {
       ["]", closeScope],
       [":", separator],
       ["0", number],
-      ["=>", pathArrow],
+      ["=>", valueArrow],
       ["1", number],
       ["}", closeBlock],
     ]);
@@ -109,7 +109,7 @@ describe("scopes and paths", () => {
       pairs("s { [0ₜ ⇒ 1ₜ] : 0 ⇒ 1 }")
         .filter(([text]) => text === "⇒")
         .map(([, scope]) => scope),
-      [scopeArrow, pathArrow],
+      [scopeArrow, valueArrow],
     );
   });
 
@@ -125,8 +125,11 @@ describe("scopes and paths", () => {
     }
   });
 
-  it("scopes path arrows in arguments and parentheses", () => {
-    assert.deepEqual(value("f(0 => 1) + (a ⇒ b)").filter(([, scope]) => scope === pathArrow).length, 2);
+  it("marks value-position arrows invalid inside calls and parentheses", () => {
+    assert.deepEqual(
+      value("f(0 => 1) + (a ⇒ b)").filter(([, scope]) => scope === valueArrow).length,
+      2,
+    );
   });
 });
 
@@ -140,13 +143,21 @@ describe("names and keywords", () => {
     }
   });
 
-  it("scopes the reserved names t and progress", () => {
+  it("scopes t and progress as ordinary names that can be bound", () => {
     assert.deepEqual(value("t * progress"), [
-      ["t", "variable.language.t.isn"],
+      ["t", name],
       ["*", arithmetic],
-      ["progress", "variable.language.progress.isn"],
+      ["progress", name],
     ]);
-    assert.deepEqual(value("t_t"), [["t", "variable.language.t.isn"], ["_t", tag]]);
+    assert.deepEqual(value("t_t"), [["t", name], ["_t", tag]]);
+    assert.deepEqual(pairs("t: progress\nprogress: t"), [
+      ["t", binding],
+      [":", separator],
+      ["progress", name],
+      ["progress", binding],
+      [":", separator],
+      ["t", name],
+    ]);
     for (const word of ["tt", "t1", "progression", "a_t_t_tt"]) {
       assert.deepEqual(value(word), [[word, name]], word);
     }
@@ -171,7 +182,7 @@ describe("names and keywords", () => {
       ["1", number],
       [")", closeArgs],
     ]);
-    for (const native of ["exp", "sin", "cos", "sqrt"]) {
+    for (const native of ["exp", "sin", "cos", "sqrt", "floor"]) {
       assert.equal(value(`${native}(t)`)[0]?.[1], "support.function.builtin.isn", native);
       assert.equal(value(`${native}x(t)`)[0]?.[1], stream, `${native}x`);
       assert.equal(value(native)[0]?.[1], name, `${native} without a call`);
@@ -213,7 +224,7 @@ describe("numbers and operators", () => {
   it("scopes superscript powers after names, numbers and brackets", () => {
     assert.deepEqual(value("x²"), [["x", name], ["²", power]]);
     assert.deepEqual(value("xₜ²"), [["x", name], ["ₜ", tag], ["²", power]]);
-    assert.deepEqual(value("t¹⁰"), [["t", "variable.language.t.isn"], ["¹⁰", power]]);
+    assert.deepEqual(value("t¹⁰"), [["t", name], ["¹⁰", power]]);
     assert.deepEqual(value("x⁻¹"), [["x", name], ["⁻", arithmetic], ["¹", power]]);
     assert.deepEqual(value("(a + b)²"), [["(", openParens], ["a", name], ["+", arithmetic], ["b", name], [")", closeParens], ["²", power]]);
     assert.deepEqual(value("sin(t)⁻²").slice(-2), [["⁻", arithmetic], ["²", power]]);
@@ -299,6 +310,62 @@ describe("definitions", () => {
     assert.deepEqual(pairs(held).slice(-3), [["next", binding], [":", separator], ["1", number]]);
   });
 
+  it("scopes parameterized top-level bindings without changing block entries", () => {
+    assert.deepEqual(pairs("half(x): x / 2"), [
+      ["half", binding],
+      ["(", openParams],
+      ["x", input],
+      [")", closeParams],
+      [":", separator],
+      ["x", name],
+      ["/", arithmetic],
+      ["2", number],
+    ]);
+    assert.deepEqual(pairs("f(a_t, v): v"), [
+      ["f", binding],
+      ["(", openParams],
+      ["a", anchor],
+      ["_t", tag],
+      [",", comma],
+      ["v", input],
+      [")", closeParams],
+      [":", separator],
+      ["v", name],
+    ]);
+    assert.deepEqual(pairs("s { state: closed, f(x), }").slice(2, 12), [
+      ["state", key],
+      [":", separator],
+      ["closed", name],
+      [",", comma],
+      ["f", stream],
+      ["(", openArgs],
+      ["x", name],
+      [")", closeArgs],
+      [",", comma],
+      ["}", closeBlock],
+    ]);
+  });
+
+  it("highlights wrapped parameter lists in shorthand bindings and stream headers", () => {
+    const wrappedBinding = pairs("half(\n // input\n x // close next\n): x")
+      .filter(([, scope]) => scope !== comment && scope !== commentStart);
+    assert.deepEqual(wrappedBinding, [
+      ["half", stream],
+      ["(", openParams],
+      ["x", input],
+      [")", closeParams],
+      [":", separator],
+      ["x", name],
+    ]);
+    assert.deepEqual(pairs("half(\n x\n) { }").slice(0, 5), [
+      ["half", stream],
+      ["(", openParams],
+      ["x", input],
+      [")", closeParams],
+      ["{", openBlock],
+    ]);
+  });
+
   it("scopes a call entry in a body", () => {
     assert.deepEqual(pairs("s {\n    velocity(x_t, falling),\n}").slice(2, 6), [
       ["velocity", stream],
@@ -350,9 +417,14 @@ describe("invalid characters", () => {
     assert.deepEqual(value("x = 1 > y"), [["x", name], ["=", invalid], ["1", number], [">", invalid], ["y", name]]);
     assert.deepEqual(value("a × ½"), [["a", name], ["×", invalid], ["½", invalid]]);
     assert.deepEqual(value("a\u00A0b"), [["a", name], ["\u00A0", invalid], ["b", name]]);
-    assert.deepEqual(value("a ==> b"), [["a", name], ["=", invalid], ["=>", pathArrow], ["b", name]]);
-    assert.deepEqual(value("a =>> b"), [["a", name], ["=>", pathArrow], [">", invalid], ["b", name]]);
     assert.deepEqual(value("a # b"), [["a", name], ["#", invalid], ["b", name]]);
+  });
+
+  it("keeps recognized arrows as one token while marking their value use invalid", () => {
+    assert.deepEqual(value("a => b"), [["a", name], ["=>", valueArrow], ["b", name]]);
+    assert.deepEqual(value("a ⇒ b"), [["a", name], ["⇒", valueArrow], ["b", name]]);
+    assert.deepEqual(value("a ==> b"), [["a", name], ["=", invalid], ["=>", valueArrow], ["b", name]]);
+    assert.deepEqual(value("a =>> b"), [["a", name], ["=>", valueArrow], [">", invalid], ["b", name]]);
   });
 
   it("leaves every character of a legal program unmarked", () => {

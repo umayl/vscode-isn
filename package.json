@@ -1,7 +1,7 @@
 {
   "name": "isn",
   "displayName": "ISN",
-  "description": "Syntax highlighting for ISN (Interval-Scoped Notation), in both its ASCII and Unicode spellings.",
+  "description": "ISN syntax highlighting and language-server integration.",
   "version": "0.1.0",
   "publisher": "umayl",
   "license": "MIT",
@@ -27,7 +27,42 @@
     "syntax highlighting"
   ],
   "type": "module",
+  "extensionKind": ["workspace"],
+  "main": "./dist/extension.cjs",
+  "activationEvents": ["onLanguage:isn"],
   "contributes": {
+    "semanticTokenTypes": [
+      { "id": "stream", "superType": "function", "description": "ISN stream" },
+      { "id": "anchor", "superType": "parameter", "description": "ISN anchor" },
+      { "id": "valueInput", "superType": "parameter", "description": "ISN value input" },
+      { "id": "freeName", "superType": "variable", "description": "ISN free name" },
+      { "id": "blockKey", "superType": "property", "description": "ISN block key" },
+      { "id": "undefined", "superType": "keyword", "description": "ISN undefined value" },
+      { "id": "native", "superType": "function", "description": "ISN native function" },
+      { "id": "builtin", "superType": "variable", "description": "ISN built-in value" }
+    ],
+    "semanticTokenModifiers": [
+      { "id": "shadowedNative", "description": "Shadows an ISN native" },
+      { "id": "neverWins", "description": "ISN branch that never wins" },
+      { "id": "blockKey", "description": "ISN block key" }
+    ],
+    "configuration": {
+      "title": "ISN",
+      "properties": {
+        "isn.server.path": {
+          "type": "string",
+          "default": "isn",
+          "scope": "machine",
+          "description": "ISN executable to run as the language server. Use an absolute path or a command available on PATH."
+        },
+        "isn.hoverCoordinate": {
+          "type": ["string", "null"],
+          "default": null,
+          "scope": "window",
+          "description": "ISN expression used as the coordinate for dynamic hover readings. Leave unset to disable dynamic hover."
+        }
+      }
+    },
     "languages": [
       {
         "id": "isn",
@@ -60,10 +95,11 @@
     ]
   },
   "scripts": {
-    "build": "node scripts/build-grammar.ts",
+    "build": "node scripts/build-grammar.ts && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.cjs",
     "typecheck": "tsc",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "test": "node --test \"test/*.test.ts\" && vscode-tmgrammar-test \"test/syntax/*.isn\"",
+    "test:extension-host": "npm run build && esbuild test/extension-host.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension-host.cjs && node scripts/test-extension-host.ts",
     "package": "vsce package --no-dependencies",
     "screenshot": "node scripts/screenshot.ts",
     "vscode:prepublish": "npm run build"
@@ -71,14 +107,20 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
+    "@types/vscode": "^1.100.0",
     "@vscode/vsce": "^4.1.1",
     "eslint": "^10.17.0",
+    "esbuild": "^0.25.0",
     "playwright-core": "^1.66.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
+    "vscode-jsonrpc": "8.2.0",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1",
     "vscode-tmgrammar-test": "^0.1.3",
     "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
   }
 }

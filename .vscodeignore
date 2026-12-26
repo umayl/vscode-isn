@@ -5,3 +5,4 @@
 !LICENSE
 !language-configuration.json
 !syntaxes/*.json
+!dist/extension.cjs

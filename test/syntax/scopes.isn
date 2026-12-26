@@ -1,4 +1,4 @@
-// SYNTAX TEST "source.isn" "Scopes in brackets and the arrow inside a value"
+// SYNTAX TEST "source.isn" "Scope arrows and invalid arrows in values"
 s(xₜ) {
 // <- entity.name.function.isn
 //^ meta.parameters.isn variable.parameter.anchor.isn
@@ -6,14 +6,14 @@ s(xₜ) {
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
 //   ^      ^ constant.numeric.decimal.isn
 //    ^^     ^^ keyword.other.unit.tag.isn
-//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //             ^ meta.scope.isn punctuation.section.scope.end.isn
 //                 ^ meta.value.isn constant.numeric.decimal.isn
     [0ₜ ⇒ 5ₜ] : 1,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
 //   ^    ^ constant.numeric.decimal.isn
 //    ^    ^ keyword.other.unit.tag.isn
-//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //          ^ meta.scope.isn punctuation.section.scope.end.isn
     [3_t] : 2,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
@@ -27,30 +27,30 @@ s(xₜ) {
 //     ^ meta.scope.isn punctuation.section.scope.end.isn
     [=>] : 0,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
-//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //     ^ meta.scope.isn punctuation.section.scope.end.isn
     [⇒] : 0,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
-//   ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//   ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //    ^ meta.scope.isn punctuation.section.scope.end.isn
     [2_t =>] : 3,
 //   ^ constant.numeric.decimal.isn
 //    ^^ keyword.other.unit.tag.isn
-//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //         ^ meta.scope.isn punctuation.section.scope.end.isn
     [2ₜ ⇒] : 3,
 //   ^ constant.numeric.decimal.isn
 //    ^ keyword.other.unit.tag.isn
-//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //       ^ meta.scope.isn punctuation.section.scope.end.isn
     [=> 2_t] : 4,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
-//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //      ^ constant.numeric.decimal.isn
 //       ^^ keyword.other.unit.tag.isn
     [⇒ 2ₜ] : 4,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
-//   ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//   ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //     ^ constant.numeric.decimal.isn
 //      ^ keyword.other.unit.tag.isn
     [undefined_t] : 5,
@@ -66,21 +66,21 @@ s(xₜ) {
     [undefined_t => 3_t] : 6,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn - meta.scope.catcher.isn
 //   ^^^^^^^^^ constant.language.undefined.isn
-//               ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//               ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
     [undefinedₜ ⇒ 3ₜ] : 6,
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn - meta.scope.catcher.isn
 //   ^^^^^^^^^ constant.language.undefined.isn
-//              ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//              ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
     [x_t => x_t + 2_t] : 0.6 => 1.0,
 //   ^ meta.scope.isn variable.other.isn
-//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//       ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //              ^ meta.scope.isn keyword.operator.arithmetic.isn
 //                       ^^^    ^^^ constant.numeric.decimal.isn
-//                           ^^ meta.value.isn keyword.operator.arrow.path.isn - keyword.operator.arrow.scope.isn
+//                           ^^ meta.value.isn invalid.illegal.operator.arrow.value.isn - keyword.operator.arrow.scope.isn
     [xₜ ⇒ xₜ + 2ₜ] : 0.6 ⇒ 1.0,
 //   ^ meta.scope.isn variable.other.isn
-//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//      ^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //           ^ meta.scope.isn keyword.operator.arithmetic.isn
 //                   ^^^   ^^^ constant.numeric.decimal.isn
-//                       ^ meta.value.isn keyword.operator.arrow.path.isn - keyword.operator.arrow.scope.isn
+//                       ^ meta.value.isn invalid.illegal.operator.arrow.value.isn - keyword.operator.arrow.scope.isn
 }

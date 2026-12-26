@@ -21,5 +21,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["scripts", "test", "eslint.config.ts"]
+  "include": ["scripts", "src", "test", "eslint.config.ts"]
 }

@@ -1,12 +1,12 @@
 g: 9.8
 
-drop() {
-    [0_t => 1_t] : 4.9 - g*t^2/2,
-    [1_t =>] : bounce(1_t, 4.9),
+drop(position) {
+    [0_t => 1_t] : 4.9 - g*position^2/2,
+    [1_t =>] : bounce(1_t, 4.9, position),
     [3_t =>] : 0,
 }
 
-bounce(x_t, v) {
-    [x_t => x_t + (2*v/g)_t] : v*(t - x) - g*(t - x)^2/2,
-    [x_t + (2*v/g)_t =>] : bounce(x_t + (2*v/g)_t, v/2),
+bounce(x_t, v, position) {
+    [x_t => x_t + (2*v/g)_t] : v*(position - x) - g*(position - x)^2/2,
+    [x_t + (2*v/g)_t =>] : bounce(x_t + (2*v/g)_t, v/2, position),
 }

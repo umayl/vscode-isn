@@ -20,7 +20,7 @@ ball(x_t, v) {
 //           ^ meta.block.isn punctuation.section.block.begin.isn
     [=>] : {
 //  ^ meta.scope.isn punctuation.section.scope.begin.isn
-//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - keyword.operator.arrow.path.isn
+//   ^^ meta.scope.isn keyword.operator.arrow.scope.isn - invalid.illegal.operator.arrow.value.isn
 //     ^ meta.scope.isn punctuation.section.scope.end.isn
 //         ^ meta.value.isn meta.block.isn punctuation.section.block.begin.isn
         velocity: v,

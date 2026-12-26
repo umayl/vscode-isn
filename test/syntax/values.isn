@@ -1,4 +1,4 @@
-// SYNTAX TEST "source.isn" "Tags, keywords, reserved names, natives, numbers, operators, calls and comments"
+// SYNTAX TEST "source.isn" "Tags, ordinary names, natives, numbers, operators, calls and comments"
 values(xₜ) {
 // <------ entity.name.function.isn
 //     ^ meta.parameters.isn variable.parameter.anchor.isn
@@ -17,11 +17,10 @@ values(xₜ) {
 //                     ^^        ^ keyword.other.unit.tag.isn
     missing: undefined,
 //           ^^^^^^^^^ meta.value.isn constant.language.undefined.isn
-    reserved: t * progress,
-//            ^ variable.language.t.isn
-//                ^^^^^^^^ variable.language.progress.isn
-    natives: exp(t) + sin(t) + cos(t) + sqrt(t),
-//           ^^^      ^^^      ^^^      ^^^^ meta.function-call.isn support.function.builtin.isn
+    names: t * progress,
+//         ^   ^^^^^^^^ variable.other.isn
+    natives: exp(t) + sin(t) + cos(t) + sqrt(t) + floor(t),
+//           ^^^      ^^^      ^^^      ^^^^      ^^^^^ meta.function-call.isn support.function.builtin.isn
     calls: values(x_t) + values(xₜ),
 //         ^^^^^^        ^^^^^^ meta.function-call.isn entity.name.function.isn - support.function.builtin.isn
 //               ^ meta.function-call.isn punctuation.definition.arguments.begin.isn

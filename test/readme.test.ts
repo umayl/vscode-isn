@@ -67,9 +67,9 @@ const isProgram = (block: Block): boolean =>
 const scopeOf: Record<Exclude<Kind, "comment" | "unknown">, RegExp> = {
   number: /^constant\.numeric\.decimal\.isn$/,
   superscript: /^constant\.numeric\.decimal\.superscript\.isn$/,
-  name: /^(?:variable\.(?:other|parameter\.anchor|parameter\.input|language\.t|language\.progress)|support\.type\.property-name|support\.function\.builtin|entity\.name\.function(?:\.binding)?)\.isn$/,
+  name: /^(?:variable\.(?:other|parameter\.anchor|parameter\.input)|support\.type\.property-name|support\.function\.builtin|entity\.name\.function(?:\.binding)?)\.isn$/,
   tag: /^keyword\.other\.unit\.tag\.isn$/,
-  arrow: /^keyword\.operator\.arrow\.(?:scope|path)\.isn$/,
+  arrow: /^(?:keyword\.operator\.arrow\.scope|invalid\.illegal\.operator\.arrow\.value)\.isn$/,
   inf: /^constant\.language\.infinity\.isn$/,
   undefined: /^constant\.language\.undefined\.isn$/,
   bracket: /^punctuation\.(?:section\.(?:scope|block|parens)|definition\.(?:arguments|parameters))\.(?:begin|end)\.isn$/,

@@ -41,7 +41,10 @@ variables:
 
 patterns:
   - include: '#comment'
+  - include: '#parameterized-binding'
+  - include: '#multiline-parameterized-header'
   - include: '#binding'
+  - include: '#parameterized-value'
   - include: '#stream-name'
   - include: '#parameters'
   - include: '#block'
@@ -54,6 +57,36 @@ repository:
     name: comment.line.double-slash.isn
     captures:
       '1': { name: punctuation.definition.comment.isn }
+
+  parameterized-binding:
+    begin: '{{start}}({{name}})({{tags}})(?=[ \t]*+\([^()\r\n]*\)[ \t]*+:)'
+    beginCaptures:
+      '1': { name: entity.name.function.binding.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+    end: '$'
+    name: meta.binding.isn
+    patterns:
+      - include: '#parameters'
+      - include: '#parameterized-value'
+
+  multiline-parameterized-header:
+    begin: '{{start}}({{name}})({{tags}})(?=[ \t]*+\()'
+    beginCaptures:
+      '1': { name: entity.name.function.isn }
+      '2': { name: keyword.other.unit.tag.isn }
+    end: '(?=[ \t]*+[:{])|$'
+    patterns:
+      - include: '#comment'
+      - include: '#parameters'
+
+  parameterized-value:
+    begin: ':'
+    beginCaptures:
+      '0': { name: punctuation.separator.key-value.isn }
+    end: '$'
+    name: meta.value.isn
+    patterns:
+      - include: '#expression'
 
   binding:
     # A top-level `name: value`, which defines a stream as `name() { [⇒] : value }` does, so its
@@ -175,13 +208,13 @@ repository:
 
   expression:
     patterns:
-      - include: '#path-arrow'
+      - include: '#value-arrow'
       - include: '#terms'
 
-  path-arrow:
-    # In a value, the arrow moves the value across the enclosing scope: `0.6 => 1.0`.
+  value-arrow:
+    # The lexer recognizes arrows in values, but the core rejects them; only scope brackets use arrows.
     match: '{{arrow}}'
-    name: keyword.operator.arrow.path.isn
+    name: invalid.illegal.operator.arrow.value.isn
 
   terms:
     patterns:
@@ -191,7 +224,6 @@ repository:
       - include: '#parens'
       - include: '#undefined'
       - include: '#infinity'
-      - include: '#reserved'
       - include: '#number'
       - include: '#name'
       - include: '#tag'
@@ -203,7 +235,7 @@ repository:
   call:
     # `f(…)`: a `(` on the same line calls what precedes it; a `(` that starts a line never
     # does. A stream may shadow a native of the same name, which only the parser can tell.
-    begin: '{{start}}(?:(exp|sin|cos|sqrt){{name_end}}|({{name}}))({{tags}})[ \t]*+(\()'
+    begin: '{{start}}(?:(exp|sin|cos|sqrt|floor){{name_end}}|({{name}}))({{tags}})[ \t]*+(\()'
     beginCaptures:
       '1': { name: support.function.builtin.isn }
       '2': { name: entity.name.function.isn }
@@ -239,14 +271,6 @@ repository:
       '1': { name: constant.language.infinity.isn }
       '2': { name: keyword.other.unit.tag.isn }
       '3': { name: constant.language.infinity.isn }
-
-  reserved:
-    # `t` is the coordinate being read; `progress` runs from 0 to 1 across the enclosing scope.
-    match: '{{start}}(?:(t)|(progress)){{name_end}}({{tags}})'
-    captures:
-      '1': { name: variable.language.t.isn }
-      '2': { name: variable.language.progress.isn }
-      '3': { name: keyword.other.unit.tag.isn }
 
   number:
     # `.digits` and an exponent belong to the number only when digits follow, as in the lexer:
