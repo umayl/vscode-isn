@@ -100,6 +100,9 @@ code --install-extension isn-0.1.0.vsix
 
 ## Development
 
+- [CI](https://github.com/umayl/vscode-isn/actions/workflows/ci.yml) runs on every push and pull request, and can be started manually. It uses Ubuntu and Node.js 24, installs dependencies with `npm ci`, runs `npm test`, typecheck and lint, and builds a VSIX with `npm run package` (including the prepublish build). It also rejects changes to the committed generated grammars.
+- CI builds the reference core at `umayl/isn` commit `ff76fe0622758f27045b2736c859ea778bc91f38` with stable Rust and `cargo build --locked --release`. Explicit `ISN_LSP_TEST_SERVER` and `ISN_README` paths enable the real-core readings, LSP protocol and README grammar tests rather than skipping them. Core sources and build output stay under `dist/`; update the pinned core commit deliberately when compatibility changes.
+- CI does not run the optional VS Code extension-host or screenshot tests, publish to the Marketplace, or install the VSIX in VS Code. Packaging is checked, not editor-host behavior.
 - `syntaxes/*.tmLanguage.yaml` are the grammar sources. `npm run build` writes the JSON that VS Code loads, and a test fails if the two disagree.
 - `npm run typecheck` and `npm run lint` check the TypeScript in `src/`, `scripts/` and `test/`.
 - `npm run screenshot` drives Microsoft Edge through Playwright. Set `ISN_SCREENSHOT_CHANNEL=chrome` to use Chrome instead.

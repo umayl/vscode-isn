@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ISN_LSP_TEST_SERVER: ${{ github.workspace }}/dist/ci-target/release/isn
+      ISN_README: ${{ github.workspace }}/dist/ci-core/README.md
+    steps:
+      - name: Check out extension
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check out reference core
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: umayl/isn
+          ref: ff76fe0622758f27045b2736c859ea778bc91f38
+          path: dist/ci-core
+          persist-credentials: false
+      - name: Build reference core
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          cargo +stable build --locked --release --manifest-path dist/ci-core/Cargo.toml --target-dir dist/ci-target
+          test -x "$ISN_LSP_TEST_SERVER"
+          test -f "$ISN_README"
+      - name: Grammar, unit, and real-core integration tests
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Build and package VSIX
+        run: |
+          npm run package
+          git diff --exit-code -- syntaxes
